@@ -1,0 +1,50 @@
+# Ambientes virtuais Python e dependências Node
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+audio-pipeline/.venv/
+manim-scenes/.venv/
+video-engine/node_modules/
+npm-debug.log*
+
+# Caches de bundler, navegador headless e telemetria local
+.cache/
+video-engine/.cache/
+.remotion/
+video-engine/.remotion/
+config/.render_telemetry.json
+
+# Modelos neurais locais e repositórios externos clonados
+audio-pipeline/models/
+skills/impeccable/
+skills/taste-skill/
+skills/remotion-skills/
+skills/hyperframes/
+
+# Trilhas sonoras locais e amostras geradas (mantém estrutura e README)
+assets/music/**/*.mp3
+assets/music/**/*.wav
+assets/music/**/*.flac
+assets/music/**/*.ogg
+assets/music/**/*.m4a
+assets/music/**/*.aac
+
+# Arquivos intermediários, mídias Manim e vídeos exportados
+temp/*
+!temp/.gitkeep
+output/*
+!output/.gitkeep
+manim-scenes/media/
+video-engine/public/render_assets/
+video-engine/out/
+
+# Variáveis de ambiente e arquivos de sistema
+.env
+.env.*
+!.env.example
+.DS_Store
