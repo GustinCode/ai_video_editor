@@ -2,7 +2,7 @@
 
 Aplicação CLI em Python que transforma um tema, briefing estruturado e referências visuais locais em um vídeo `.mp4` pronto para Instagram e Facebook, usando **Storyboard Plan v1.0.0** e **Scene IR v1.0.0**.
 
-1. **Impeccable + Storyboard Planner (`skills/impeccable_director.py` & `video_pipeline/storyboard_planner.py`)**: Estrutura narrativa, registro tipado de templates de alta retenção para IG/FB, análise determinística de referências locais (`include` vs `inspiration`) e trava contra invenção de estatísticas. A reescrita via Gemini (`GEMINI_API_KEY`) é opcional; sem ela, opera 100% offline.
+1. **Impeccable + Storyboard Planner (`skills/impeccable_director.py` & `video_pipeline/storyboard_planner.py`)**: Estrutura narrativa, registro tipado de templates de alta retenção para IG/FB, análise determinística de referências locais (`include` vs `inspiration`) e trava contra invenção de estatísticas. A reescrita via Gemini (`GEMINI_API_KEY`) é opcional; sem ela, opera 100% offline. Quando habilitada, usa prompt e resposta JSON compactos, preserva a estrutura das cenas e reverte individualmente para o texto-base cenas que falhem nas verificações factuais.
 2. **Piper TTS + Auto-Editor + Mixer FFmpeg (`audio-pipeline/`)**: Narração neural local PT-BR, corte inteligente de silêncios e mixagem de trilha sonora com *Sidechain Auto-Ducking*.
 3. **WhisperX / Faster-Whisper (`audio-pipeline/transcribe_words.py`)**: Extração de timestamps exatos por palavra para legendas dinâmicas.
 4. **Scene IR v1.0.0 + Manim Community + Remotion (`video_pipeline/scene_ir/`, `manim-scenes/` & `video-engine/`)**: Conversão pós-TTS para timeline determinística em quadros inteiros `[start_frame, end_frame)`, validação de contrato/capacidades, diagramas vetoriais em Manim e composição React quadro a quadro.
@@ -15,6 +15,12 @@ As ferramentas locais principais já presentes no ambiente são Remotion 4.0.548
 ```bash
 ./audio-pipeline/.venv/bin/python -m pip install -r audio-pipeline/requirements-asr.txt
 ```
+
+### Otimização de tokens e proteção factual
+
+As chamadas opcionais ao Gemini reduzem contexto irrelevante sem truncar o tema, os fatos selecionados do briefing ou o roteiro-base. A geração do roteiro usa campos JSON curtos (`h`, `w`, `n`) e um limite de saída proporcional à quantidade de cenas. Cada cena gerada é verificada contra números, links e promessas comerciais não fundamentados; cenas inválidas mantêm o texto original. Essas verificações reduzem riscos específicos, mas não garantem a eliminação de toda alucinação.
+
+A análise multimodal opcional (`"enable_multimodal_analysis": true`) envia imagens redimensionadas para até 512 px e limita a resposta a 120 tokens. Ela descreve elementos visuais observáveis e registra o resumo e a proveniência no storyboard; não substitui nem altera os fatos fornecidos no briefing.
 
 ---
 

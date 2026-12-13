@@ -12,7 +12,7 @@ manim-scenes/.venv/
 video-engine/node_modules/
 npm-debug.log*
 
-# Caches de bundler, navegador headless e telemetria local
+# Caches locais (inclui .cache/ai_token_cache.json), bundler e navegador headless
 .cache/
 video-engine/.cache/
 .remotion/
