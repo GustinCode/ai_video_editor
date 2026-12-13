@@ -1,0 +1,27 @@
+{
+  "topic": "Seu computador está lento? Cinco motivos que podem estar causando isso",
+  "ratio": "9:16",
+  "duration_sec": 36,
+  "template": "diagnostic_reasons",
+  "theme_ref": "technology",
+  "platform": "instagram_reels",
+  "audience": "usuários de PC e notebook no trabalho ou estudo",
+  "objective": "Explicar cinco causas práticas de lentidão no computador e como diagnosticar cada uma",
+  "tone": "claro, técnico e objetivo",
+  "key_points": [
+    "Programas demais abrindo junto com a inicialização do sistema operacional",
+    "Disco de armazenamento quase lotado sem espaço livre para memória virtual",
+    "Poeira acumulada e aquecimento interno reduzindo o clock do processador",
+    "Processos esquecidos e abas pesadas consumindo memória em segundo plano",
+    "Falta de atualizações essenciais de drivers e verificação periódica de saúde"
+  ],
+  "benefits": [
+    "Desativar apps desnecessários no boot libera memória imediatamente",
+    "Limpeza térmica e espaço livre em disco devolvem estabilidade ao sistema"
+  ],
+  "proof_points": [
+    "Verificar inicialização, espaço em disco e temperatura resolve os gargalos mais comuns sem trocar peças às cegas."
+  ],
+  "cta_button": "SALVE ESTE CHECKLIST DE PC",
+  "cta": "Salve este vídeo para revisar os cinco pontos no seu computador e compartilhe com quem vive reclamando de travamento."
+}

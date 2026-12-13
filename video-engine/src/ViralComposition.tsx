@@ -9,8 +9,10 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { TransitionOverlay } from './components';
+import { BeatStageShell } from './composition/BeatStageShell';
+import { StageHeader } from './composition/StageHeader';
 import { DynamicCaptions } from './DynamicCaptions';
-import { BeatStage } from './HyperFramesMotion';
 import type { ViralCompositionProps } from './types';
 
 export const ViralComposition: React.FC<ViralCompositionProps> = ({
@@ -23,6 +25,7 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
   captions,
   audioFileName,
   manimFileName,
+  brandLogoFileName,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -33,7 +36,6 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
     extrapolateRight: 'clamp',
   });
 
-  // Flash sutil de colour_flood nos últimos quadros de payoff
   const floodOpacity = interpolate(
     frame,
     [Math.max(0, durationInFrames - Math.round(0.35 * fps)), durationInFrames],
@@ -52,7 +54,6 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
         overflow: 'hidden',
       }}
     >
-      {/* Textura geométrica editorial discreta (zero gradiente roxo/azul genérico) */}
       <AbsoluteFill
         style={{
           backgroundImage: `radial-gradient(${palette.surface_alt} 1.5px, transparent 1.5px)`,
@@ -62,7 +63,6 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
         }}
       />
 
-      {/* Luz de recorte editorial no canto superior */}
       <div
         style={{
           position: 'absolute',
@@ -76,78 +76,25 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
         }}
       />
 
-      {/* Áudio narrado sincronizado */}
       {audioFileName ? <Audio src={staticFile(audioFileName)} /> : null}
 
-      {/* Barra superior dentro da Safe Zone (progresso + tag do tema) */}
-      <div
-        style={{
-          position: 'absolute',
-          left: preset.content_box.x,
-          top: preset.content_box.y,
-          width: preset.content_box.width,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
-          zIndex: 30,
-        }}
-      >
-        <div
-          style={{
-            width: '100%',
-            height: 6,
-            borderRadius: 999,
-            backgroundColor: palette.surface_alt,
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              width: `${(progressRatio * 100).toFixed(2)}%`,
-              height: '100%',
-              backgroundColor: palette.accent,
-              borderRadius: 999,
-            }}
-          />
-        </div>
+      <StageHeader
+        preset={preset}
+        palette={palette}
+        progressRatio={progressRatio}
+        remainingSec={Math.ceil((durationInFrames - frame) / fps)}
+        brandLogoFileName={brandLogoFileName}
+      />
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: preset.typography.badge_px - 4,
-              fontWeight: 700,
-              color: palette.muted,
-              letterSpacing: '0.05em',
-              textTransform: 'uppercase',
-            }}
-          >
-            {preset.aspect_ratio} • {palette.name.toUpperCase()}
-          </span>
-          <span
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: preset.typography.badge_px - 4,
-              fontWeight: 700,
-              color: palette.accent_secondary,
-            }}
-          >
-            {Math.ceil((durationInFrames - frame) / fps)}s
-          </span>
-        </div>
-      </div>
-
-      {/* Sequenciamento exato de cenas (Beats) */}
       {beats.map((beat, idx) => {
-        const fromFrame = Math.max(0, Math.round(beat.startSec * fps));
-        const endFrame =
-          idx === beats.length - 1
+        const hasIrFrames =
+          typeof beat.startFrame === 'number' && typeof beat.endFrame === 'number';
+        const fromFrame = hasIrFrames
+          ? Math.max(0, beat.startFrame!)
+          : Math.max(0, Math.round(beat.startSec * fps));
+        const endFrame = hasIrFrames
+          ? Math.min(durationInFrames, Math.max(fromFrame + 1, beat.endFrame!))
+          : idx === beats.length - 1
             ? durationInFrames
             : Math.max(fromFrame + 1, Math.round(beat.endSec * fps));
         const beatDurationFrames = Math.max(1, endFrame - fromFrame);
@@ -159,7 +106,7 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
             durationInFrames={beatDurationFrames}
             name={beat.id}
           >
-            <BeatStage
+            <BeatStageShell
               beat={beat}
               beatIndex={idx}
               totalBeats={beats.length}
@@ -169,24 +116,16 @@ export const ViralComposition: React.FC<ViralCompositionProps> = ({
               nodes={nodes}
               subtitles={subtitles}
               manimFileName={manimFileName}
+              brandLogoFileName={brandLogoFileName}
               topic={topic}
             />
           </Sequence>
         );
       })}
 
-      {/* Legendas Dinâmicas por Palavra (WhisperX + @remotion/captions) */}
       <DynamicCaptions captions={captions} preset={preset} palette={palette} />
 
-      {floodOpacity > 0.005 && (
-        <AbsoluteFill
-          style={{
-            backgroundColor: palette.accent,
-            opacity: floodOpacity,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
+      <TransitionOverlay floodColor={palette.accent} floodOpacity={floodOpacity} />
     </AbsoluteFill>
   );
 };

@@ -1,0 +1,16 @@
+{
+  "topic": "Checklist de segurança antes de publicar uma API em produção",
+  "ratio": "4:5",
+  "duration_sec": 28,
+  "template": "listicle",
+  "platform": "facebook_feed",
+  "audience": "desenvolvedores backend e líderes técnicos",
+  "objective": "Revisar três verificações essenciais antes do deploy de uma API",
+  "tone": "objetivo, técnico e claro",
+  "key_points": [
+    "Valide autenticação e autorização em todas as rotas privadas.",
+    "Configure limites de requisição por cliente para evitar sobrecarga.",
+    "Remova dados sensíveis dos logs e mensagens públicas de erro."
+  ],
+  "cta": "Salve este checklist no Feed para revisar antes do próximo deploy."
+}

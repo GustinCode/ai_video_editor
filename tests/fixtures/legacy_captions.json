@@ -1,0 +1,8 @@
+[
+  {"text": "Quando", "startMs": 0, "endMs": 320, "timestampMs": 160, "confidence": 0.99},
+  {"text": " você", "startMs": 320, "endMs": 620, "timestampMs": 470, "confidence": 0.99},
+  {"text": " digita", "startMs": 620, "endMs": 1050, "timestampMs": 835, "confidence": 0.99},
+  {"text": " DNS.", "startMs": 3800, "endMs": 4300, "timestampMs": 4050, "confidence": 0.99},
+  {"text": " Humanos", "startMs": 4450, "endMs": 4950, "timestampMs": 4700, "confidence": 0.98},
+  {"text": " cache.", "startMs": 16200, "endMs": 16800, "timestampMs": 16500, "confidence": 0.99}
+]

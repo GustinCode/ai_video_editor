@@ -1,0 +1,133 @@
+{
+  "topic": "Como funciona o DNS",
+  "slug": "como-funciona-o-dns",
+  "brief": {
+    "topic": "Como funciona o DNS",
+    "ratio": "9:16"
+  },
+  "script_template": "educational",
+  "preset": {
+    "key": "9:16",
+    "option_number": "1",
+    "name": "Reels / Stories (Vertical - Padrão Viral)",
+    "description": "Instagram Reels, Stories e Facebook Reels com alta retenção mobile.",
+    "aspect_ratio": "9:16",
+    "file_slug": "9x16",
+    "width": 1080,
+    "height": 1920,
+    "default_fps": 30,
+    "allowed_fps": [30, 60],
+    "duration_range_sec": [15, 60],
+    "max_duration_sec": 90,
+    "target_script_duration_sec": 28,
+    "safe_zones": {
+      "top": 250,
+      "bottom": 380,
+      "left": 60,
+      "right": 60
+    },
+    "typography": {
+      "hero_title_px": 74,
+      "section_title_px": 54,
+      "body_px": 36,
+      "caption_px": 52,
+      "badge_px": 28,
+      "max_words_per_caption_page": 4
+    },
+    "manim_frame_size": [9.0, 16.0],
+    "fps": 30,
+    "content_box": {
+      "x": 60,
+      "y": 250,
+      "width": 960,
+      "height": 1290
+    }
+  },
+  "skills_verified": {
+    "impeccable": true,
+    "hyperframes_motion": true
+  },
+  "art_direction": {
+    "palette": {
+      "name": "Carbon Signal",
+      "mode": "Read",
+      "background": "#0B0F14",
+      "surface": "#141B24",
+      "surface_alt": "#1B2532",
+      "ink": "#F5F2EB",
+      "muted": "#9AA8B8",
+      "accent": "#FF5A36",
+      "accent_secondary": "#2EE6D6",
+      "caption_bg": "rgba(11, 15, 20, 0.88)",
+      "caption_active": "#FFD166"
+    },
+    "font_display": "'Syne', 'Space Grotesk', 'Inter', system-ui, sans-serif",
+    "font_body": "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+    "font_mono": "'JetBrains Mono', monospace",
+    "motion_rules": {
+      "frame_zero_ready": true,
+      "arrival_bezier": [0.16, 1.0, 0.3, 1.0],
+      "exit_bezier": [0.55, 0.0, 1.0, 0.45],
+      "spring_damping": 0.82,
+      "word_stagger_ms": 70,
+      "banned_patterns": [
+        "purple-blue-ai-gradient",
+        "nested-cards-in-cards",
+        "empty-black-frame-0",
+        "continuous-title-float"
+      ]
+    }
+  },
+  "manim_spec": {
+    "title": "Resolução DNS em 4 Saltos",
+    "nodes": ["Navegador", "Resolver ISP", "Root & TLD", "IP Servidor"],
+    "subtitles": ["digita URL", "cache local", ".com / .br", "conecta em ms"],
+    "background_color": "#141B24",
+    "accent_color": "#FF5A36",
+    "secondary_color": "#2EE6D6",
+    "text_color": "#F5F2EB"
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "headline": "O SEGREDO POR TRÁS DE CADA CLIQUE",
+      "highlight_word": "SEGREDO",
+      "narration": "Quando você digita um site no navegador, a internet inteira faz uma caça ao tesouro em milissegundos usando o DNS.",
+      "visual_type": "hero_kinetic",
+      "transition": "dip_cut",
+      "entrance_ease": "expo.out"
+    },
+    {
+      "id": "problem",
+      "role": "context",
+      "headline": "COMPUTADORES SÓ FALAM NÚMEROS IP",
+      "highlight_word": "NÚMEROS",
+      "narration": "Humanos lembram nomes fáceis, mas roteadores só entendem endereços IP. Sem um tradutor ultrarrápido, você teria que decorar sequências numéricas.",
+      "visual_type": "split_cards",
+      "transition": "morph",
+      "entrance_ease": "expo.out"
+    },
+    {
+      "id": "mechanism",
+      "role": "manim_explainer",
+      "headline": "4 SALTOS EM MILISSEGUNDOS",
+      "highlight_word": "MILISSEGUNDOS",
+      "narration": "O navegador consulta o Resolver da operadora, que pergunta ao servidor Raiz, localiza o domínio e devolve o IP exato do servidor.",
+      "visual_type": "manim_diagram",
+      "transition": "blur_swap",
+      "entrance_ease": "power4.out"
+    },
+    {
+      "id": "payoff",
+      "role": "payoff",
+      "headline": "CACHE ATIVO = ZERO ATRASO",
+      "highlight_word": "ZERO",
+      "narration": "Depois do primeiro acesso, esse caminho fica salvo em cache. Salve este vídeo para dominar os fundamentos da web.",
+      "visual_type": "payoff_cta",
+      "transition": "colour_flood",
+      "entrance_ease": "expo.out"
+    }
+  ],
+  "full_narration": "Quando você digita um site no navegador, a internet inteira faz uma caça ao tesouro em milissegundos usando o DNS. Humanos lembram nomes fáceis, mas roteadores só entendem endereços IP. Sem um tradutor ultrarrápido, você teria que decorar sequências numéricas. O navegador consulta o Resolver da operadora, que pergunta ao servidor Raiz, localiza o domínio e devolve o IP exato do servidor. Depois do primeiro acesso, esse caminho fica salvo em cache. Salve este vídeo para dominar os fundamentos da web."
+}

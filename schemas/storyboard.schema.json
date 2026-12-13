@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://video-editor-ai.local/schemas/storyboard.schema.json",
+  "title": "StoryboardPlan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "topic",
+    "slug",
+    "script_template",
+    "target_platform",
+    "aspect_ratio",
+    "fps",
+    "target_duration_sec",
+    "objective",
+    "audience",
+    "tone",
+    "cta",
+    "creative_direction",
+    "scenes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+$"
+    },
+    "topic": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "script_template": {
+      "type": "string",
+      "enum": [
+        "educational",
+        "listicle",
+        "myth_busting",
+        "product_promo",
+        "before_after",
+        "commercial_showcase",
+        "diagnostic_reasons"
+      ]
+    },
+    "target_platform": {
+      "type": "string",
+      "enum": [
+        "instagram_reels",
+        "facebook_reels",
+        "instagram_feed",
+        "facebook_feed",
+        "facebook_watch",
+        "cross_platform_meta"
+      ]
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "enum": ["9:16", "4:5", "1:1", "16:9"]
+    },
+    "fps": {
+      "type": "integer",
+      "enum": [30, 60]
+    },
+    "target_duration_sec": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 600
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theme_ref": {
+      "type": "string",
+      "enum": ["technology", "educational", "documentary", "business", "science"]
+    },
+    "key_points": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "factual_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "omitted_missing_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cta": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creative_direction": {
+      "$ref": "#/$defs/CreativeDirection"
+    },
+    "manim_spec": {
+      "$ref": "#/$defs/ManimDiagramSpec"
+    },
+    "reference_summary": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReferenceRecordSummary"
+      }
+    },
+    "unresolved_asset_requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UnresolvedAssetRequest"
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/StoryboardScene"
+      }
+    }
+  },
+  "$defs": {
+    "Palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "mode",
+        "background",
+        "surface",
+        "surface_alt",
+        "ink",
+        "muted",
+        "accent",
+        "accent_secondary",
+        "caption_bg",
+        "caption_active"
+      ],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "mode": {"type": "string", "enum": ["Read", "Persuade"]},
+        "background": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "surface": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "surface_alt": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "ink": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "muted": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "accent": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "accent_secondary": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "caption_bg": {"type": "string", "minLength": 1},
+        "caption_active": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+      }
+    },
+    "CreativeDirection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "palette",
+        "visual_language",
+        "motion_style",
+        "editing_pace",
+        "font_display",
+        "font_body",
+        "font_mono"
+      ],
+      "properties": {
+        "theme_ref": {
+          "type": "string",
+          "enum": ["technology", "educational", "documentary", "business", "science"]
+        },
+        "palette": {"$ref": "#/$defs/Palette"},
+        "visual_language": {"type": "string", "minLength": 1},
+        "motion_style": {"type": "string", "minLength": 1},
+        "editing_pace": {
+          "type": "string",
+          "enum": ["fast_social", "editorial_dynamic", "educational_clear", "cinematic_documentary"]
+        },
+        "font_display": {"type": "string", "minLength": 1},
+        "font_body": {"type": "string", "minLength": 1},
+        "font_mono": {"type": "string", "minLength": 1},
+        "brand_logo_ref": {"type": "string"}
+      }
+    },
+    "ManimDiagramSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "nodes",
+        "subtitles",
+        "background_color",
+        "accent_color",
+        "secondary_color",
+        "text_color"
+      ],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "nodes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "subtitles": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {"type": "string"}
+        },
+        "background_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "accent_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "secondary_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "text_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+      }
+    },
+    "ReferenceRecordSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref_id", "media_type", "usage", "path", "analyzed"],
+      "properties": {
+        "ref_id": {"type": "string", "minLength": 1},
+        "media_type": {
+          "type": "string",
+          "enum": ["image", "video", "audio", "document"]
+        },
+        "usage": {
+          "type": "string",
+          "enum": ["include", "inspiration"]
+        },
+        "role": {"type": "string"},
+        "path": {"type": "string", "minLength": 1},
+        "analyzed": {"type": "boolean"},
+        "analysis_provider": {"type": "string"},
+        "dominant_hex": {"type": "string"}
+      }
+    },
+    "UnresolvedAssetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "scene_id", "kind", "description"],
+      "properties": {
+        "request_id": {"type": "string", "minLength": 1},
+        "scene_id": {"type": "string", "minLength": 1},
+        "kind": {
+          "type": "string",
+          "enum": ["generated_image", "stock_footage", "user_asset_needed"]
+        },
+        "description": {"type": "string", "minLength": 1},
+        "optional": {"type": "boolean"}
+      }
+    },
+    "MetricCardItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value_text"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 48},
+        "value_text": {"type": "string", "minLength": 1, "maxLength": 24},
+        "numeric_target": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 12},
+        "progress_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "UiPanelRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "status"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 64},
+        "status": {"type": "string", "minLength": 1, "maxLength": 32},
+        "severity": {"type": "string", "enum": ["ok", "warn", "critical", "info"]},
+        "load_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "OnScreenText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "highlight_word"],
+      "properties": {
+        "headline": {"type": "string", "minLength": 1, "maxLength": 72},
+        "highlight_word": {"type": "string", "minLength": 1, "maxLength": 36},
+        "kicker": {"type": "string", "maxLength": 48},
+        "secondary": {"type": "string", "maxLength": 160},
+        "bullets": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {"type": "string", "minLength": 1, "maxLength": 100}
+        },
+        "left_label": {"type": "string", "maxLength": 42},
+        "left_points": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "string", "minLength": 1, "maxLength": 90}
+        },
+        "right_label": {"type": "string", "maxLength": 42},
+        "right_points": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "string", "minLength": 1, "maxLength": 90}
+        },
+        "cta_button": {"type": "string", "maxLength": 48},
+        "pills": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"type": "string", "minLength": 1, "maxLength": 36}
+        },
+        "metric_items": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/MetricCardItem"}
+        },
+        "ui_title": {"type": "string", "maxLength": 56},
+        "ui_rows": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {"$ref": "#/$defs/UiPanelRow"}
+        },
+        "sync_phrases": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {"type": "string", "minLength": 1, "maxLength": 64}
+        }
+      }
+    },
+    "ReferenceInfluence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref_id", "usage", "influence_type"],
+      "properties": {
+        "ref_id": {"type": "string", "minLength": 1},
+        "usage": {"type": "string", "enum": ["include", "inspiration"]},
+        "influence_type": {
+          "type": "string",
+          "enum": ["media_asset", "brand_logo", "palette", "framing", "context_fact"]
+        },
+        "note": {"type": "string"}
+      }
+    },
+    "StoryboardScene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order",
+        "purpose",
+        "template_id",
+        "visual_intent",
+        "narration",
+        "on_screen_text",
+        "transition_out",
+        "entrance_ease",
+        "estimated_duration_sec"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+        "order": {"type": "integer", "minimum": 1},
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "context",
+            "problem",
+            "symptom",
+            "myth",
+            "correction",
+            "mechanism",
+            "manim_explainer",
+            "process",
+            "ui_inspection",
+            "list_item",
+            "benefit",
+            "proof",
+            "evidence",
+            "comparison",
+            "before_state",
+            "after_state",
+            "showcase",
+            "deep_dive",
+            "insight",
+            "payoff"
+          ]
+        },
+        "template_id": {
+          "type": "string",
+          "enum": [
+            "hero_kinetic",
+            "kinetic_typography",
+            "split_cards",
+            "manim_diagram",
+            "metrics_grid",
+            "ui_animation",
+            "comparison_split",
+            "process_timeline",
+            "checklist_steps",
+            "media_showcase",
+            "payoff_cta"
+          ]
+        },
+        "template_version": {"type": "string"},
+        "selection_rationale": {"type": "string"},
+        "selection_score": {"type": "number"},
+        "visual_intent": {"type": "string", "minLength": 1},
+        "narration": {"type": "string", "minLength": 1},
+        "on_screen_text": {"$ref": "#/$defs/OnScreenText"},
+        "included_asset_refs": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "reference_influences": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ReferenceInfluence"}
+        },
+        "transition_out": {
+          "type": "string",
+          "enum": ["dip_cut", "morph", "blur_swap", "colour_flood"]
+        },
+        "entrance_ease": {
+          "type": "string",
+          "enum": ["expo.out", "power4.out", "cubic.in_out", "linear"]
+        },
+        "estimated_duration_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 120
+        }
+      }
+    }
+  }
+}

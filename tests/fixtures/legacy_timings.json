@@ -1,0 +1,58 @@
+{
+  "audio_path": "/tmp/voiceover_clean.wav",
+  "total_duration_sec": 18.6,
+  "beats": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "headline": "O SEGREDO POR TRÁS DE CADA CLIQUE",
+      "highlight_word": "SEGREDO",
+      "narration": "Quando você digita um site no navegador, a internet inteira faz uma caça ao tesouro em milissegundos usando o DNS.",
+      "visual_type": "hero_kinetic",
+      "transition": "dip_cut",
+      "entrance_ease": "expo.out",
+      "startSec": 0.0,
+      "endSec": 4.4,
+      "durationSec": 4.4
+    },
+    {
+      "id": "problem",
+      "role": "context",
+      "headline": "COMPUTADORES SÓ FALAM NÚMEROS IP",
+      "highlight_word": "NÚMEROS",
+      "narration": "Humanos lembram nomes fáceis, mas roteadores só entendem endereços IP. Sem um tradutor ultrarrápido, você teria que decorar sequências numéricas.",
+      "visual_type": "split_cards",
+      "transition": "morph",
+      "entrance_ease": "expo.out",
+      "startSec": 4.4,
+      "endSec": 9.8,
+      "durationSec": 5.4
+    },
+    {
+      "id": "mechanism",
+      "role": "manim_explainer",
+      "headline": "4 SALTOS EM MILISSEGUNDOS",
+      "highlight_word": "MILISSEGUNDOS",
+      "narration": "O navegador consulta o Resolver da operadora, que pergunta ao servidor Raiz, localiza o domínio e devolve o IP exato do servidor.",
+      "visual_type": "manim_diagram",
+      "transition": "blur_swap",
+      "entrance_ease": "power4.out",
+      "startSec": 9.8,
+      "endSec": 14.5,
+      "durationSec": 4.7
+    },
+    {
+      "id": "payoff",
+      "role": "payoff",
+      "headline": "CACHE ATIVO = ZERO ATRASO",
+      "highlight_word": "ZERO",
+      "narration": "Depois do primeiro acesso, esse caminho fica salvo em cache. Salve este vídeo para dominar os fundamentos da web.",
+      "visual_type": "payoff_cta",
+      "transition": "colour_flood",
+      "entrance_ease": "expo.out",
+      "startSec": 14.5,
+      "endSec": 18.6,
+      "durationSec": 4.1
+    }
+  ]
+}

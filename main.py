@@ -2,11 +2,11 @@
 """Aplicação CLI Orquestradora Single-Agent para Geração Automatizada de Vídeos Virais (IG & FB).
 
 Integra linearmente:
-  [1/5] Impeccable (Roteiro viral, copy, direção de arte e anti-slop)
+  [1/5] Impeccable + StoryboardPlan v1.0.0 (Roteiro, templates IG/FB, referências locais e anti-slop)
   [2/5] Piper TTS Local + Auto-Editor + Mixer Auto-Ducking (Narração PT-BR, corte de silêncios e trilha sonora)
   [3/5] WhisperX / Faster-Whisper (Timestamps exatos por palavra sobre a voz limpa)
-  [4/5] Manim Community + HyperFrames + Remotion (Diagramas técnicos e composição React)
-  [5/5] Taste Skill + FFmpeg (QA visual WCAG/Safe Zones e encoding H.264 High yuv420p -14 LUFS)
+  [4/5] Manim Community + Scene IR v1.0.0 + Remotion (Validação IR, diagramas técnicos e composição React)
+  [5/5] Taste Skill + FFmpeg (QA visual multi-frame WCAG/Safe Zones e encoding H.264 High yuv420p -14 LUFS)
 """
 
 from __future__ import annotations
@@ -46,8 +46,12 @@ from config.render_telemetry import (
     record_render_run,
 )
 from config.social_presets import SocialPreset, get_preset, list_presets
-from skills.impeccable_director import generate_storyboard
+from skills.impeccable_director import SCRIPT_TEMPLATES, generate_storyboard
 from skills.taste_qa import run_taste_qa_and_export
+from video_pipeline.reference_analyzer import AnalyzedReference, analyze_references
+from video_pipeline.scene_ir.models import SceneIRDocument
+from video_pipeline.storyboard_models import StoryboardPlan
+from video_pipeline.structural_review import review_storyboard_and_scene_ir
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 AUDIO_PYTHON = PROJECT_ROOT / "audio-pipeline" / ".venv" / "bin" / "python"
@@ -236,9 +240,9 @@ def print_arch_header() -> None:
     )
     console.print(
         "[bold cyan]::[/bold cyan] [dim]Módulos carregados:[/dim] "
-        "[green]impeccable[/green]  [green]piper-tts[/green]  [green]auto-editor[/green]  "
-        "[green]music-autoduck[/green]  [green]whisperx[/green]  [green]manim[/green]  "
-        "[green]hyperframes[/green]  [green]remotion[/green]  [green]taste-skill[/green]\n"
+        "[green]impeccable[/green]  [green]storyboard-plan[/green]  [green]scene-ir[/green]  "
+        "[green]piper-tts[/green]  [green]auto-editor[/green]  [green]music-autoduck[/green]  "
+        "[green]whisperx[/green]  [green]manim[/green]  [green]remotion[/green]  [green]taste-skill[/green]\n"
     )
 
 
@@ -313,6 +317,21 @@ def parse_args() -> argparse.Namespace:
         help="Tema ou contexto do vídeo (ex: 'Como funciona o DNS')",
     )
     parser.add_argument(
+        "--brief",
+        type=Path,
+        default=None,
+        help="Arquivo JSON com público, objetivo, template, referências, pontos-chave e CTA",
+    )
+    parser.add_argument(
+        "--template",
+        choices=SCRIPT_TEMPLATES,
+        default=None,
+        help=(
+            "Estrutura do roteiro (educational, listicle, myth_busting, "
+            "product_promo, before_after ou commercial_showcase)"
+        ),
+    )
+    parser.add_argument(
         "-r",
         "--ratio",
         type=str,
@@ -345,6 +364,11 @@ def parse_args() -> argparse.Namespace:
         help="Volume base da trilha sonora (padrão: 0.15 = 15%%)",
     )
     parser.add_argument(
+        "--plan-only",
+        action="store_true",
+        help="Gera e valida apenas o StoryboardPlan v1.0.0 e a revisão estrutural em ./temp sem renderizar",
+    )
+    parser.add_argument(
         "--keep-temp",
         action="store_true",
         help="Mantém os arquivos intermediários em ./temp para inspeção",
@@ -352,18 +376,205 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def load_video_brief(path: Optional[Path]) -> Dict[str, Any]:
+    if path is None:
+        return {}
+
+    try:
+        brief = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Não foi possível ler o briefing JSON '{path}': {exc}") from exc
+
+    if not isinstance(brief, dict):
+        raise ValueError("O briefing deve ser um objeto JSON.")
+
+    allowed_fields = {
+        "topic",
+        "ratio",
+        "duration_sec",
+        "template",
+        "theme_ref",
+        "platform",
+        "audience",
+        "objective",
+        "tone",
+        "key_points",
+        "proof_points",
+        "benefits",
+        "before_points",
+        "after_points",
+        "cta",
+        "cta_button",
+        "myth",
+        "correction",
+        "product",
+        "brand_colors",
+        "references",
+        "requested_assets",
+        "enable_multimodal_analysis",
+    }
+    unknown_fields = sorted(set(brief) - allowed_fields)
+    if unknown_fields:
+        raise ValueError(f"Campos desconhecidos no briefing: {', '.join(unknown_fields)}.")
+    if not isinstance(brief.get("topic"), str) or not brief["topic"].strip():
+        raise ValueError("O briefing deve incluir 'topic' como texto não vazio.")
+
+    string_fields = (
+        "topic",
+        "ratio",
+        "template",
+        "theme_ref",
+        "platform",
+        "objective",
+        "audience",
+        "tone",
+        "cta",
+        "cta_button",
+        "myth",
+        "correction",
+        "product",
+    )
+    for field in string_fields:
+        value = brief.get(field)
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"O campo '{field}' deve ser um texto não vazio.")
+
+    list_fields = (
+        "key_points",
+        "proof_points",
+        "benefits",
+        "before_points",
+        "after_points",
+        "brand_colors",
+        "requested_assets",
+    )
+    for field in list_fields:
+        value = brief.get(field)
+        if value is not None and (
+            not isinstance(value, list)
+            or any(not isinstance(item, str) or not item.strip() for item in value)
+        ):
+            raise ValueError(f"O campo '{field}' deve ser uma lista de textos não vazios.")
+
+    refs = brief.get("references")
+    if refs is not None:
+        if not isinstance(refs, list) or any(not isinstance(item, dict) for item in refs):
+            raise ValueError("O campo 'references' deve ser uma lista de objetos JSON.")
+
+    enable_mm = brief.get("enable_multimodal_analysis")
+    if enable_mm is not None and not isinstance(enable_mm, bool):
+        raise ValueError("O campo 'enable_multimodal_analysis' deve ser booleano.")
+
+    duration = brief.get("duration_sec")
+    if duration is not None and (not isinstance(duration, int) or isinstance(duration, bool) or duration <= 0):
+        raise ValueError("O campo 'duration_sec' deve ser um inteiro positivo.")
+
+    brief_template = brief.get("template")
+    if brief_template and brief_template not in SCRIPT_TEMPLATES:
+        raise ValueError(f"Template inválido '{brief_template}'. Escolha entre: {', '.join(SCRIPT_TEMPLATES)}.")
+
+    return brief
+
+
 def main() -> int:
     args = parse_args()
     print_arch_header()
 
-    topic, preset, music_choice = interactive_select_inputs(args.topic, args.ratio, args.music)
+    try:
+        brief = load_video_brief(args.brief)
+    except ValueError as exc:
+        console.print(f"[bold red]Briefing inválido:[/bold red] {exc}")
+        return 2
+
+    topic_arg = args.topic or brief.get("topic")
+    ratio_arg = args.ratio or brief.get("ratio")
+    duration_override = args.duration or brief.get("duration_sec")
+    template = args.template or brief.get("template", "educational")
+
+    if template == "myth_busting" and (
+        not brief.get("myth") or not (brief.get("correction") or brief.get("key_points"))
+    ):
+        console.print("[bold red]Briefing inválido:[/bold red] myth_busting exige 'myth' e 'correction' ou 'key_points'.")
+        return 2
+    if template == "product_promo" and (
+        not brief.get("product") or not (brief.get("benefits") or brief.get("key_points") or brief.get("objective"))
+    ):
+        console.print(
+            "[bold red]Briefing inválido:[/bold red] product_promo exige 'product' e um benefício ou objetivo."
+        )
+        return 2
+
+    topic, preset, music_choice = interactive_select_inputs(topic_arg, ratio_arg, args.music)
+    effective_brief = dict(brief)
+    if effective_brief:
+        effective_brief["topic"] = topic
+        effective_brief["ratio"] = preset.aspect_ratio
+        if duration_override is not None:
+            effective_brief["duration_sec"] = duration_override
+
     fps = args.fps if args.fps in preset.allowed_fps else preset.default_fps
     if args.fps and args.fps not in preset.allowed_fps:
         console.print(
             f"[yellow]Aviso:[/yellow] O formato {preset.aspect_ratio} exige {preset.default_fps} FPS. Ajustado automaticamente."
         )
 
-    target_dur_est = float(args.duration or preset.target_script_duration_sec)
+    run_id = uuid.uuid4().hex[:8]
+    run_temp_dir = PROJECT_ROOT / "temp" / f"run_{run_id}"
+    run_temp_dir.mkdir(parents=True, exist_ok=True)
+    output_dir = PROJECT_ROOT / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    analyzed_refs: List[AnalyzedReference] = []
+    if effective_brief.get("references"):
+        brief_base_dir = args.brief.resolve().parent if args.brief else PROJECT_ROOT
+        try:
+            analyzed_refs = analyze_references(
+                raw_references=effective_brief["references"],
+                base_dir=brief_base_dir,
+                enable_multimodal=bool(effective_brief.get("enable_multimodal_analysis", False)),
+                sample_video_dir=run_temp_dir / "ref_samples",
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            console.print(f"[bold red]Erro em referências locais:[/bold red] {exc}")
+            if not args.keep_temp:
+                shutil.rmtree(run_temp_dir, ignore_errors=True)
+            return 2
+
+    if args.plan_only:
+        storyboard_path = run_temp_dir / "storyboard.json"
+        storyboard = generate_storyboard(
+            topic=topic,
+            preset=preset,
+            fps=fps,
+            output_json_path=storyboard_path,
+            duration_override=duration_override,
+            brief=effective_brief,
+            template=template,
+            references=analyzed_refs,
+        )
+        plan = StoryboardPlan.from_dict(storyboard["storyboard_plan"])
+        review = review_storyboard_and_scene_ir(
+            plan=plan,
+            preset=preset,
+            allow_extended_duration=duration_override is not None,
+        )
+        review_path = run_temp_dir / "structural_review.json"
+        review_path.write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
+        console.print(
+            Panel(
+                f"[bold green]StoryboardPlan v{plan.schema_version} validado![/bold green]\n"
+                f"Arquivo: [cyan]{run_temp_dir / 'storyboard_plan.json'}[/cyan]\n"
+                f"Cenas: {len(plan.scenes)} • Templates únicos: {review['scene_diversity']['unique_count']} "
+                f"({', '.join(review['scene_diversity']['unique_templates'])})\n"
+                f"Duração planejada: ~{review['runtime']['effective_duration_sec']}s • "
+                f"Revisão estrutural: {'APROVADO' if review['passed'] else 'REVISAR'}",
+                title="[bold cyan]Planejamento Concluído (--plan-only)[/bold cyan]",
+                border_style="green" if review["passed"] else "yellow",
+            )
+        )
+        return 0 if review["passed"] else 1
+
+    target_dur_est = float(duration_override or preset.target_script_duration_sec)
     has_music_req = bool(music_choice and music_choice.strip().lower() not in ("none", "off", "sem"))
     avg_est = estimate_average_render_seconds(
         preset=preset,
@@ -371,12 +582,6 @@ def main() -> int:
         target_video_sec=target_dur_est,
         has_music=has_music_req,
     )
-
-    run_id = uuid.uuid4().hex[:8]
-    run_temp_dir = PROJECT_ROOT / "temp" / f"run_{run_id}"
-    run_temp_dir.mkdir(parents=True, exist_ok=True)
-    output_dir = PROJECT_ROOT / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
 
     music_label = f"{music_choice} ({int(round(args.music_volume * 100))}%)" if has_music_req else "somente narração"
     console.print(
@@ -390,10 +595,10 @@ def main() -> int:
     )
 
     step_titles = [
-        "[1/5] Gerando roteiro e direção de arte (Impeccable)...",
+        "[1/5] Gerando StoryboardPlan v1.0.0 e direção de arte (Impeccable)...",
         "[2/5] Sintetizando voz e limpando silêncios (TTS + Auto-Editor)...",
         "[3/5] Extraindo timestamps de legenda por palavra (WhisperX)...",
-        "[4/5] Renderizando animações e composição (Manim + HyperFrames + Remotion)...",
+        "[4/5] Compilando Scene IR v1.0.0 e renderizando (Manim + Remotion)...",
         "[5/5] Aplicando acabamento visual e exportando MP4 (Taste Skill + FFmpeg)...",
     ]
 
@@ -430,7 +635,7 @@ def main() -> int:
     try:
         with Live(loader_view, console=console, refresh_per_second=refresh_hz):
             # ------------------------------------------------------------------
-            # ETAPA 1/5: IMPECCABLE DIRECTOR
+            # ETAPA 1/5: IMPECCABLE DIRECTOR + STORYBOARD PLAN
             # ------------------------------------------------------------------
             progress.start_task(tasks[0])
 
@@ -444,7 +649,10 @@ def main() -> int:
                 preset=preset,
                 fps=fps,
                 output_json_path=storyboard_path,
-                duration_override=args.duration,
+                duration_override=duration_override,
+                brief=effective_brief,
+                template=template,
+                references=analyzed_refs,
                 on_progress=_on_step1,
             )
             progress.update(tasks[0], completed=100.0)
@@ -470,7 +678,6 @@ def main() -> int:
             timings_data = json.loads(timings_path.read_text(encoding="utf-8"))
             clean_voice_wav = Path(timings_data["audio_path"])
 
-            # Atualiza descrição da Etapa 2 para refletir a mixagem da trilha com auto-ducking
             progress.update(
                 tasks[1],
                 description="[2/5] Mixando trilha sonora com auto-ducking...",
@@ -543,32 +750,37 @@ def main() -> int:
             captions = json.loads(captions_path.read_text(encoding="utf-8"))
 
             # ------------------------------------------------------------------
-            # ETAPA 4/5: MANIM + HYPERFRAMES + REMOTION
+            # ETAPA 4/5: MANIM + SCENE IR v1.0.0 + REMOTION
             # ------------------------------------------------------------------
             progress.start_task(tasks[3])
             manim_beat = next(
                 (b for b in timings_data["beats"] if b.get("visual_type") == "manim_diagram"),
-                timings_data["beats"][min(2, len(timings_data["beats"]) - 1)],
+                None,
             )
-            manim_mp4_path = run_temp_dir / "manim" / "diagram.mp4"
+            manim_mp4_path: Optional[Path] = None
 
-            def _on_manim(pct: float, msg: str) -> None:
-                progress.update(tasks[3], completed=pct * 0.35)
-                loader_view.set_detail(msg)
+            if manim_beat is not None:
+                manim_mp4_path = run_temp_dir / "manim" / "diagram.mp4"
 
-            run_isolated_step(
-                python_bin=MANIM_PYTHON,
-                script_path=MANIM_SCRIPT,
-                cli_args=[
-                    "--storyboard",
-                    str(storyboard_path),
-                    "--duration",
-                    str(manim_beat["durationSec"]),
-                    "--out",
-                    str(manim_mp4_path),
-                ],
-                on_progress=_on_manim,
-            )
+                def _on_manim(pct: float, msg: str) -> None:
+                    progress.update(tasks[3], completed=pct * 0.35)
+                    loader_view.set_detail(msg)
+
+                run_isolated_step(
+                    python_bin=MANIM_PYTHON,
+                    script_path=MANIM_SCRIPT,
+                    cli_args=[
+                        "--storyboard",
+                        str(storyboard_path),
+                        "--duration",
+                        str(manim_beat["durationSec"]),
+                        "--out",
+                        str(manim_mp4_path),
+                    ],
+                    on_progress=_on_manim,
+                )
+            else:
+                progress.update(tasks[3], completed=35.0)
 
             raw_composed_mp4 = run_temp_dir / "composed_remotion.mp4"
 
@@ -585,9 +797,26 @@ def main() -> int:
                 manim_mp4=manim_mp4_path,
                 output_mp4=raw_composed_mp4,
                 temp_dir=run_temp_dir,
+                references=analyzed_refs,
                 on_progress=_on_remotion,
             )
             progress.update(tasks[3], completed=100.0)
+
+            # Revisão estrutural sobre o Scene IR compilado
+            scene_ir_doc = SceneIRDocument.from_dict(
+                json.loads((run_temp_dir / "scene_ir.json").read_text(encoding="utf-8"))
+            )
+            plan_obj = StoryboardPlan.from_dict(storyboard["storyboard_plan"])
+            structural_report = review_storyboard_and_scene_ir(
+                plan=plan_obj,
+                preset=preset,
+                scene_ir=scene_ir_doc,
+                allow_extended_duration=duration_override is not None,
+            )
+            (run_temp_dir / "structural_review.json").write_text(
+                json.dumps(structural_report, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
 
             # ------------------------------------------------------------------
             # ETAPA 5/5: TASTE SKILL QA + FFMPEG EXPORT
@@ -637,6 +866,12 @@ def main() -> int:
             f"{streams['audio_codec'].upper()} • {streams['sample_rate']} Hz • "
             f"{streams['channels']} canais (Estéreo) • -14 LUFS",
         )
+        summary.add_row(
+            "Scene IR / Templates:",
+            f"Scene IR v{scene_ir_doc.schema_version} ({scene_ir_doc.total_frames} quadros, "
+            f"{len(scene_ir_doc.scenes)} cenas, "
+            f"{structural_report['scene_diversity']['unique_count']} templates distintos)",
+        )
         if music_report.get("mixed"):
             summary.add_row(
                 "Trilha Sonora:",
@@ -655,7 +890,8 @@ def main() -> int:
         summary.add_row(
             "Auditoria Taste QA:",
             f"Contraste WCAG {qa_report['wcag_ink_contrast']}:1 • "
-            f"Frame 0 Ativo: {'SIM' if qa_report['frame0_audit']['non_blank_frame'] else 'VERIFICAR'} • "
+            f"Frames Ativos: {'SIM' if qa_report['all_sampled_frames_visible'] else 'VERIFICAR'} • "
+            f"Revisão IR: {'OK' if structural_report['passed'] else 'REVISAR'} • "
             f"Conformidade IG/FB: {'APROVADO' if qa_report['spec_compliant'] else 'REVISAR'}",
         )
 

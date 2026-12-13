@@ -1,0 +1,120 @@
+{
+  "topic": "Como funciona o DNS",
+  "preset": {
+    "key": "9:16",
+    "option_number": "1",
+    "name": "Reels / Stories (Vertical - Padrão Viral)",
+    "description": "Instagram Reels, Stories e Facebook Reels com alta retenção mobile.",
+    "aspect_ratio": "9:16",
+    "file_slug": "9x16",
+    "width": 1080,
+    "height": 1920,
+    "default_fps": 30,
+    "allowed_fps": [30, 60],
+    "duration_range_sec": [15, 60],
+    "max_duration_sec": 90,
+    "target_script_duration_sec": 28,
+    "safe_zones": {
+      "top": 250,
+      "bottom": 380,
+      "left": 60,
+      "right": 60
+    },
+    "typography": {
+      "hero_title_px": 74,
+      "section_title_px": 54,
+      "body_px": 36,
+      "caption_px": 52,
+      "badge_px": 28,
+      "max_words_per_caption_page": 4
+    },
+    "manim_frame_size": [9.0, 16.0],
+    "fps": 30,
+    "content_box": {
+      "x": 60,
+      "y": 250,
+      "width": 960,
+      "height": 1290
+    }
+  },
+  "palette": {
+    "name": "Carbon Signal",
+    "mode": "Read",
+    "background": "#0B0F14",
+    "surface": "#141B24",
+    "surface_alt": "#1B2532",
+    "ink": "#F5F2EB",
+    "muted": "#9AA8B8",
+    "accent": "#FF5A36",
+    "accent_secondary": "#2EE6D6",
+    "caption_bg": "rgba(11, 15, 20, 0.88)",
+    "caption_active": "#FFD166"
+  },
+  "nodes": ["Navegador", "Resolver ISP", "Root & TLD", "IP Servidor"],
+  "subtitles": ["digita URL", "cache local", ".com / .br", "conecta em ms"],
+  "beats": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "headline": "O SEGREDO POR TRÁS DE CADA CLIQUE",
+      "highlight_word": "SEGREDO",
+      "narration": "Quando você digita um site no navegador, a internet inteira faz uma caça ao tesouro em milissegundos usando o DNS.",
+      "visual_type": "hero_kinetic",
+      "transition": "dip_cut",
+      "entrance_ease": "expo.out",
+      "startSec": 0.0,
+      "endSec": 4.4,
+      "durationSec": 4.4
+    },
+    {
+      "id": "problem",
+      "role": "context",
+      "headline": "COMPUTADORES SÓ FALAM NÚMEROS IP",
+      "highlight_word": "NÚMEROS",
+      "narration": "Humanos lembram nomes fáceis, mas roteadores só entendem endereços IP. Sem um tradutor ultrarrápido, você teria que decorar sequências numéricas.",
+      "visual_type": "split_cards",
+      "transition": "morph",
+      "entrance_ease": "expo.out",
+      "startSec": 4.4,
+      "endSec": 9.8,
+      "durationSec": 5.4
+    },
+    {
+      "id": "mechanism",
+      "role": "manim_explainer",
+      "headline": "4 SALTOS EM MILISSEGUNDOS",
+      "highlight_word": "MILISSEGUNDOS",
+      "narration": "O navegador consulta o Resolver da operadora, que pergunta ao servidor Raiz, localiza o domínio e devolve o IP exato do servidor.",
+      "visual_type": "manim_diagram",
+      "transition": "blur_swap",
+      "entrance_ease": "power4.out",
+      "startSec": 9.8,
+      "endSec": 14.5,
+      "durationSec": 4.7
+    },
+    {
+      "id": "payoff",
+      "role": "payoff",
+      "headline": "CACHE ATIVO = ZERO ATRASO",
+      "highlight_word": "ZERO",
+      "narration": "Depois do primeiro acesso, esse caminho fica salvo em cache. Salve este vídeo para dominar os fundamentos da web.",
+      "visual_type": "payoff_cta",
+      "transition": "colour_flood",
+      "entrance_ease": "expo.out",
+      "startSec": 14.5,
+      "endSec": 18.6,
+      "durationSec": 4.1
+    }
+  ],
+  "captions": [
+    {"text": "Quando", "startMs": 0, "endMs": 320, "timestampMs": 160, "confidence": 0.99},
+    {"text": " você", "startMs": 320, "endMs": 620, "timestampMs": 470, "confidence": 0.99},
+    {"text": " digita", "startMs": 620, "endMs": 1050, "timestampMs": 835, "confidence": 0.99},
+    {"text": " DNS.", "startMs": 3800, "endMs": 4300, "timestampMs": 4050, "confidence": 0.99},
+    {"text": " Humanos", "startMs": 4450, "endMs": 4950, "timestampMs": 4700, "confidence": 0.98},
+    {"text": " cache.", "startMs": 16200, "endMs": 16800, "timestampMs": 16500, "confidence": 0.99}
+  ],
+  "audioFileName": "render_assets/testrun1/voiceover.wav",
+  "manimFileName": "render_assets/testrun1/diagram.mp4",
+  "totalDurationSec": 18.6
+}

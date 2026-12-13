@@ -1,0 +1,75 @@
+{
+  "topic": "Manutenção preventiva de computadores para empresas e home office",
+  "ratio": "16:9",
+  "duration_sec": 120,
+  "template": "commercial_showcase",
+  "platform": "facebook_watch",
+  "product": "TechCare Assistência Técnica",
+  "audience": "usuários domésticos, profissionais em home office e pequenas empresas",
+  "objective": "Explicar os riscos da falta de revisão térmica e convidar para agendar manutenção preventiva",
+  "tone": "profissional, dinâmico, técnico e confiável",
+  "brand_colors": ["#1282FF", "#00D4FF"],
+  "before_points": [
+    "Poeira acumulada bloqueando ventilação",
+    "Superaquecimento e lentidão em tarefas críticas",
+    "Risco de parada inesperada durante o expediente"
+  ],
+  "after_points": [
+    "Fluxo térmico restaurado e operação silenciosa",
+    "Inicialização ágil e sistema verificado",
+    "Previsibilidade e maior vida útil do hardware"
+  ],
+  "key_points": [
+    "Diagnóstico completo de temperatura, saúde de armazenamento e estabilidade elétrica antes de qualquer intervenção.",
+    "Limpeza interna técnica de coolers, dissipadores e renovação controlada de interface térmica.",
+    "Organização interna, revisão de inicialização do sistema e validação de drivers essenciais.",
+    "Planejamento periódico conforme o ambiente de uso para evitar interrupções emergenciais."
+  ],
+  "benefits": [
+    "Menos paradas imprevistas na rotina de trabalho e estudo.",
+    "Equipamento operando em temperatura segura e com menor ruído.",
+    "Laudo objetivo com o que foi revisado na bancada técnica."
+  ],
+  "proof_points": [
+    "Checklist documentado entregue ao cliente com leituras térmicas antes e depois do serviço em bancada."
+  ],
+  "cta_button": "AGENDE SUA REVISÃO PREVENTIVA",
+  "cta": "Entre em contato com a TechCare Assistência Técnica e agende a manutenção preventiva do seu computador antes que a lentidão vire parada.",
+  "references": [
+    {
+      "id": "ref_workstation",
+      "path": "references/pc_diagnostic_workstation.png",
+      "usage": "include",
+      "role": "photo",
+      "description": "Estação de diagnóstico monitorando saúde e desempenho do computador"
+    },
+    {
+      "id": "ref_components",
+      "path": "references/pc_thermal_components.png",
+      "usage": "include",
+      "role": "photo",
+      "description": "Inspeção interna de sistema de refrigeração e módulos de memória"
+    },
+    {
+      "id": "ref_bench",
+      "path": "references/tech_service_bench.png",
+      "usage": "include",
+      "role": "photo",
+      "description": "Bancada técnica organizada para testes de estabilidade"
+    },
+    {
+      "id": "ref_logo",
+      "path": "references/techcare_logo.png",
+      "usage": "include",
+      "role": "logo",
+      "description": "Logotipo oficial da TechCare Assistência Técnica"
+    },
+    {
+      "id": "ref_moodboard_blue",
+      "path": "references/inspiration_blue_tech_mood.png",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "description": "Referência estética de iluminação azul e contraste escuro (apenas inspiração)"
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 import type { Caption } from '@remotion/captions';
+import type {
+  SceneSyncActionId,
+  ThemeRefId,
+  TransitionKind,
+  VisualTemplateId,
+} from './generated_contracts';
 
 export interface SafeZonesConfig {
   top: number;
@@ -48,23 +54,67 @@ export interface PaletteConfig {
   caption_active: string;
 }
 
+export interface MetricCardData {
+  label: string;
+  value_text: string;
+  numeric_target?: number;
+  unit?: string;
+  progress_pct?: number;
+}
+
+export interface UiPanelRowData {
+  label: string;
+  status: string;
+  severity?: 'ok' | 'warn' | 'critical' | 'info';
+  load_pct?: number;
+}
+
+export interface SyncMarkerItem {
+  marker_id: string;
+  label: string;
+  frame: number;
+  local_frame: number;
+  action: SceneSyncActionId;
+  step_index?: number;
+}
+
 export interface BeatItem {
   id: string;
   role: string;
   headline: string;
   highlight_word: string;
   narration: string;
-  visual_type: 'hero_kinetic' | 'split_cards' | 'manim_diagram' | 'metrics_grid' | 'payoff_cta';
-  transition: 'dip_cut' | 'morph' | 'blur_swap' | 'colour_flood';
+  visual_type: VisualTemplateId;
+  template_version?: string;
+  selection_rationale?: string;
+  transition: TransitionKind;
   entrance_ease: string;
   startSec: number;
   endSec: number;
+  startFrame?: number;
+  endFrame?: number;
+  mediaFileName?: string;
+  mediaType?: 'image' | 'video';
+  kicker?: string;
+  secondary?: string;
+  bullets?: string[];
+  leftLabel?: string;
+  leftPoints?: string[];
+  rightLabel?: string;
+  rightPoints?: string[];
+  ctaButton?: string;
+  pills?: string[];
+  metricItems?: MetricCardData[];
+  uiTitle?: string;
+  uiRows?: UiPanelRowData[];
+  syncMarkers?: SyncMarkerItem[];
 }
 
 export interface ViralCompositionProps {
   topic: string;
   preset: PresetConfig;
   palette: PaletteConfig;
+  themeRef?: ThemeRefId;
   nodes: string[];
   subtitles: string[];
   beats: BeatItem[];
@@ -72,4 +122,7 @@ export interface ViralCompositionProps {
   audioFileName: string;
   manimFileName: string;
   totalDurationSec: number;
+  totalFrames?: number;
+  irSchemaVersion?: string;
+  brandLogoFileName?: string;
 }

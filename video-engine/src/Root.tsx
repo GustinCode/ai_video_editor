@@ -51,12 +51,15 @@ const DEFAULT_PROPS: ViralCompositionProps = {
       entrance_ease: 'expo.out',
       startSec: 0,
       endSec: 4,
+      startFrame: 0,
+      endFrame: 120,
     },
   ],
   captions: [],
   audioFileName: '',
   manimFileName: '',
   totalDurationSec: 4,
+  totalFrames: 120,
 };
 
 export const RemotionRoot: React.FC = () => {
@@ -74,6 +77,14 @@ export const RemotionRoot: React.FC = () => {
         const fps = typed.preset?.fps || 30;
         const width = typed.preset?.width || 1080;
         const height = typed.preset?.height || 1920;
+        if (typeof typed.totalFrames === 'number' && typed.totalFrames > 0) {
+          return {
+            fps,
+            width,
+            height,
+            durationInFrames: Math.max(fps * 2, Math.round(typed.totalFrames)),
+          };
+        }
         const durationSec = Math.max(2, typed.totalDurationSec || 10);
         return {
           fps,

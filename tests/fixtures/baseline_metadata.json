@@ -1,0 +1,37 @@
+{
+  "baseline_recorded_at": "2026-12-12",
+  "cli_entry": "./.venv/bin/python main.py",
+  "supported_presets": ["9:16", "4:5", "1:1", "16:9"],
+  "legacy_visual_types": [
+    "hero_kinetic",
+    "split_cards",
+    "manim_diagram",
+    "metrics_grid",
+    "payoff_cta"
+  ],
+  "upgraded_visual_types": [
+    "hero_kinetic",
+    "split_cards",
+    "manim_diagram",
+    "metrics_grid",
+    "payoff_cta",
+    "comparison_split",
+    "checklist_steps",
+    "media_showcase"
+  ],
+  "supported_transitions": ["dip_cut", "morph", "blur_swap", "colour_flood"],
+  "supported_easings": ["expo.out", "power4.out", "cubic.in_out", "linear"],
+  "baseline_export_sample": {
+    "file": "output/2026-12-03_14-23_produtividade-para-devs_1x1.mp4",
+    "video_codec": "h264",
+    "profile": "High",
+    "pix_fmt": "yuv420p",
+    "width": 1080,
+    "height": 1080,
+    "fps": 30,
+    "audio_codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2,
+    "duration_sec": 31.3
+  }
+}
