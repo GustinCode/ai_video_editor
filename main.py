@@ -305,7 +305,15 @@ def interactive_select_inputs(
     return topic, preset, selected_music
 
 
-def parse_args() -> argparse.Namespace:
+def _write_result_json(result_path: Optional[Path], payload: Dict[str, Any]) -> None:
+    if result_path is None:
+        return
+    resolved = result_path.expanduser().resolve()
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    resolved.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Gerador CLI de vídeos virais para Instagram e Facebook."
     )
@@ -373,7 +381,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Mantém os arquivos intermediários em ./temp para inspeção",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Caminho explícito opcional para o arquivo .mp4 final exportado",
+    )
+    parser.add_argument(
+        "--result-json",
+        type=Path,
+        default=None,
+        help="Caminho opcional para salvar metadados estruturados da execução em JSON (integração multi-agente)",
+    )
+    return parser.parse_args(argv)
 
 
 def load_video_brief(path: Optional[Path]) -> Dict[str, Any]:
@@ -476,8 +496,8 @@ def load_video_brief(path: Optional[Path]) -> Dict[str, Any]:
     return brief
 
 
-def main() -> int:
-    args = parse_args()
+def main(argv: Optional[List[str]] = None) -> int:
+    args = parse_args(argv)
     print_arch_header()
 
     try:
@@ -560,6 +580,29 @@ def main() -> int:
         )
         review_path = run_temp_dir / "structural_review.json"
         review_path.write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
+        _write_result_json(
+            args.result_json,
+            {
+                "mode": "plan_only",
+                "status": "completed" if review["passed"] else "review_required",
+                "passed": bool(review["passed"]),
+                "topic": topic,
+                "slug": storyboard["slug"],
+                "template": template,
+                "aspect_ratio": preset.aspect_ratio,
+                "width": preset.width,
+                "height": preset.height,
+                "fps": fps,
+                "storyboard_schema_version": plan.schema_version,
+                "scene_count": len(plan.scenes),
+                "unique_templates": list(review["scene_diversity"]["unique_templates"]),
+                "effective_duration_sec": review["runtime"]["effective_duration_sec"],
+                "storyboard_plan_path": str(run_temp_dir / "storyboard_plan.json") if args.keep_temp else None,
+                "structural_review": review,
+            },
+        )
+        if not args.keep_temp and run_temp_dir.exists():
+            shutil.rmtree(run_temp_dir, ignore_errors=True)
         console.print(
             Panel(
                 f"[bold green]StoryboardPlan v{plan.schema_version} validado![/bold green]\n"
@@ -824,7 +867,11 @@ def main() -> int:
             progress.start_task(tasks[4])
             timestamp_str = dt.datetime.now().strftime("%Y-%m-%d_%H-%M")
             final_filename = f"{timestamp_str}_{storyboard['slug']}_{preset.file_slug}.mp4"
-            final_output_path = output_dir / final_filename
+            if args.output is not None:
+                final_output_path = args.output.expanduser().resolve()
+                final_output_path.parent.mkdir(parents=True, exist_ok=True)
+            else:
+                final_output_path = output_dir / final_filename
 
             def _on_qa(pct: float, msg: str) -> None:
                 progress.update(tasks[4], completed=pct)
@@ -850,6 +897,40 @@ def main() -> int:
             video_duration_sec=float(streams["duration_sec"]),
             elapsed_render_sec=total_elapsed,
             mixed_music=bool(music_report.get("mixed")),
+        )
+        _write_result_json(
+            args.result_json,
+            {
+                "mode": "render",
+                "status": "completed",
+                "output_path": str(final_output_path.resolve()),
+                "topic": topic,
+                "slug": storyboard["slug"],
+                "template": template,
+                "aspect_ratio": preset.aspect_ratio,
+                "width": int(streams["width"]),
+                "height": int(streams["height"]),
+                "fps": fps,
+                "duration_sec": float(streams["duration_sec"]),
+                "size_mb": float(streams["size_mb"]),
+                "video_codec": str(streams["video_codec"]),
+                "video_profile": str(streams.get("profile", "")),
+                "pix_fmt": str(streams.get("pix_fmt", "")),
+                "audio_codec": str(streams["audio_codec"]),
+                "sample_rate": int(streams["sample_rate"]),
+                "channels": int(streams["channels"]),
+                "scene_ir_version": scene_ir_doc.schema_version,
+                "total_frames": scene_ir_doc.total_frames,
+                "scene_count": len(scene_ir_doc.scenes),
+                "unique_templates": list(structural_report["scene_diversity"]["unique_templates"]),
+                "word_count": len(captions),
+                "elapsed_render_sec": round(total_elapsed, 2),
+                "structural_review_passed": bool(structural_report["passed"]),
+                "spec_compliant": bool(qa_report["spec_compliant"]),
+                "wcag_ink_contrast": qa_report["wcag_ink_contrast"],
+                "all_sampled_frames_visible": bool(qa_report["all_sampled_frames_visible"]),
+                "music": music_report,
+            },
         )
 
         summary = Table.grid(padding=(0, 2))

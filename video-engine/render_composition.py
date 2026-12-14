@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -178,6 +179,9 @@ def render_with_remotion(
             "--crf=19",
             "--log=info",
         ]
+        remotion_concurrency = os.environ.get("VIDEO_EDITOR_REMOTION_CONCURRENCY", "").strip()
+        if remotion_concurrency:
+            cmd.append(f"--concurrency={remotion_concurrency}")
 
         browser_exec = find_local_browser()
         if browser_exec:

@@ -1,0 +1,112 @@
+{
+  "updated_at": "2026-12-14",
+  "purpose": "GR Informatica 3D commercial flyer & smartphone transformation visual inspiration references",
+  "brief_references_snippet": [
+    {
+      "id": "ref_flyer_3d_before_after_01",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_before_after_01.png",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "description": "Flyer comercial com smartphones 3D (tela trincada atras + seta curva + tela nova a frente), tipografia display inclinada e lista compacta de beneficios sem botoes falsos."
+    },
+    {
+      "id": "ref_flyer_3d_pedestal_02",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_pedestal_02.jpg",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "description": "Flyer tech escuro com smartphones 3D sobre pedestal circular iluminado a direita e manchete empilhada em faixas inclinadas a esquerda."
+    },
+    {
+      "id": "ref_flyer_3d_natal_03",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_natal_03.jpg",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "description": "Flyer sazonal de Natal com ramos de pinheiro no topo, bokeh festivo, dupla de smartphones 3D com seta curva e 3 selos limpos no rodape sem botoes nem URLs."
+    },
+    {
+      "id": "gr_flyer_3d_visual_guide",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/gr_flyer_3d_visual_direction.md",
+      "usage": "inspiration",
+      "role": "brand_guide",
+      "description": "Diretrizes visuais da GR Informatica para artes e cenas inspiradas nos flyers comerciais 3D (sem Linktree, sem botoes nao clicaveis, paleta #0B1D33/#163B66/#FFFFFF)."
+    }
+  ],
+  "analyzed_references": [
+    {
+      "ref_id": "ref_flyer_3d_before_after_01",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_before_after_01.png",
+      "media_type": "image",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "exists": true,
+      "mime_type": "image/png",
+      "size_bytes": 117992,
+      "sha256_prefix": "a51efc1fd9a4",
+      "width": 204,
+      "height": 247,
+      "dominant_hex": "#0A0706",
+      "secondary_hex": "#9A5A24",
+      "has_alpha": true,
+      "orientation": "portrait",
+      "description": "Flyer comercial com smartphones 3D (tela trincada atras + seta curva + tela nova a frente), tipografia display inclinada e lista compacta de beneficios sem botoes falsos.",
+      "multimodal_analyzed": false,
+      "analysis_provider": "local_deterministic"
+    },
+    {
+      "ref_id": "ref_flyer_3d_pedestal_02",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_pedestal_02.jpg",
+      "media_type": "image",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "exists": true,
+      "mime_type": "image/jpeg",
+      "size_bytes": 56074,
+      "sha256_prefix": "47be5d150438",
+      "width": 439,
+      "height": 455,
+      "dominant_hex": "#060A09",
+      "secondary_hex": "#57736A",
+      "has_alpha": false,
+      "orientation": "square",
+      "description": "Flyer tech escuro com smartphones 3D sobre pedestal circular iluminado a direita e manchete empilhada em faixas inclinadas a esquerda.",
+      "multimodal_analyzed": false,
+      "analysis_provider": "local_deterministic"
+    },
+    {
+      "ref_id": "ref_flyer_3d_natal_03",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/ref_flyer_3d_phone_natal_03.jpg",
+      "media_type": "image",
+      "usage": "inspiration",
+      "role": "moodboard",
+      "exists": true,
+      "mime_type": "image/jpeg",
+      "size_bytes": 54581,
+      "sha256_prefix": "8e972677e913",
+      "width": 399,
+      "height": 501,
+      "dominant_hex": "#100B06",
+      "secondary_hex": "#7E491B",
+      "has_alpha": false,
+      "orientation": "portrait",
+      "description": "Flyer sazonal de Natal com ramos de pinheiro no topo, bokeh festivo, dupla de smartphones 3D com seta curva e 3 selos limpos no rodape sem botoes nem URLs.",
+      "multimodal_analyzed": false,
+      "analysis_provider": "local_deterministic"
+    },
+    {
+      "ref_id": "gr_flyer_3d_visual_guide",
+      "path": "/home/gustavo/Documents/Projects/video_editor_ai/assets/references/gr_flyers_3d/gr_flyer_3d_visual_direction.md",
+      "media_type": "document",
+      "usage": "inspiration",
+      "role": "brand_guide",
+      "exists": true,
+      "mime_type": "text/markdown",
+      "size_bytes": 3830,
+      "sha256_prefix": "d8d300371612",
+      "has_alpha": false,
+      "extracted_text": "# Direção Visual de Flyers Comerciais & Cenas 3D — GR Informática\n\n> Guia de estilo visual aprovado pelo Gustavo (14/12/2026) a partir de 3 referências comerciais de assistência técnica (`ref_flyer_3d_phone_before_after_01.png`, `ref_flyer_3d_phone_pedestal_02.jpg`, `ref_flyer_3d_phone_natal_03.jpg`) para orientar tanto a geração de imagens (`AI_image_creator`) quanto a direção de arte e referências visuais de vídeos (`video_editor_ai`).\n\n## 1. Estética Geral: Flyer Comercial de Alto Impacto (Não \"Tela de Site/Dashboard\")\n- **Proibido simular botões clicáveis de interface web**: imagens estáticas para Feed/Facebook/WhatsApp não são clicáveis. Nunca desenhe botões de UI arredondados simulando clique (`<button>`). Use chamadas diretas integradas ao layout tipográfico (ex.: rodapé limpo com ícone de WhatsApp + `(19) 99463-7434` ou instrução textual `\"Link direto na bio\"`).\n- **Proibido exibir URLs cruas ou Linktree na imagem**: nunca estampe `https://linktr.ee/grinformaticaem` ou URLs extensas na arte gráfica. Priorize apenas **Logo GR Informática + WhatsApp `(19) 99463-7434` + Localidade (`Vila Boa Vista • Campinas e região`)**.\n- **Tipografia Display Comercial Dinâmica**:\n  - Títulos empilhados de alto impacto com contraste forte de peso/tamanho (estilo pôster/flyer comercial), podendo usar faixas/fitas anguladas (*slanted ribbons* sutis em `#163B66`) para subtítulos de destaque, em vez de múltiplas caixas cinzas de dashboard.\n  - Benefícios resumidos em **3 a 4 selos compactos com ícone minimalista** na base ou lateral (`Garantia de 90 dias`, `Parcelamento no cartão`, `Diagnóstico honesto`).\n\n## 2. Hero Visual: Efeito de Smartphone / Hardware em 3D\n- **Composição 3D de Transformação**:\n  - Dois smartphones (ou notebook/hardware) renderizados em **perspectiva 3D de estúdio (3/4)** sobre pedestal escuro iluminado:\n    - Aparelho de trás (levemente menor/recuado): tela escura com vidro trincado (*antes*).\n    - Seta curva dinâmica indicando transformação/renovação.\n    - Aparelho da frente (em destaque, maior): acabamento 3D brilhante e tela íntegra iluminada (*renovado*), transmitindo a sensação visual imediata de *\"aparelho como novo\"*.\n- **Conformidade CONAR**: manter evidente que a peça é uma **arte gráfica comercial 3D de estúdio** (nunca apresentar render 3D como foto documental de um laudo/reparo real de bancada) e acompanhar com texto claro de revisão/manutenção técnica.\n\n## 3. Adaptação à Identidade Oficial da GR Informática\n- **Paleta Base Obrigatória**:\n  - Fundo principal profundo: **Azul-Marinho Profundo `#0B1D33`** com iluminação de estúdio em **Azul Cobalto Escuro `#163B66`** e **Azul-Grafite `#243447`**.\n  - Texto e destaques: **Branco Puro `#FFFFFF`** e **Cinza-Gelo Técnico `#F4F6F9`**.\n  - **Proibido neon/ciano elétrico ou verde-limão fluorescente**.\n  - **Campanhas Sazonais (ex.: Natal)**: permitido toque sazonal elegante de estúdio (ramos de pinheiro escuros no topo, bokeh quente/dourado discreto e detalhes festivos sóbrios) harmonizado ao fundo `#0B1D33` / `#163B66` da GR Informática.\n\n## 4. Arquivos de Referência Registrados (`usage: \"inspiration\"`, `role: \"moodboard\"`)\n1. `ref_flyer_3d_phone_before_after_01.png` — Dupla de smartphones 3D (tela trincada atrás + seta curva + tela renovada à frente) + lista vertical compacta de benefícios com ícones.\n2. `ref_flyer_3d_phone_pedestal_02.jpg` — Smartphones 3D sobre pedestal circular iluminado à direita + manchete empilhada de alto impacto com faixas inclinadas à esquerda.\n3. `ref_flyer_3d_phone_natal_03.jpg` — Ambientação natalina de estúdio (pinheiro no canto superior + bokeh festivo suave) + dupla de smartphones 3D com seta de transformação + 3 selos horizontais limpos no rodapé sem botões falsos.",
+      "description": "Diretrizes visuais da GR Informatica para artes e cenas inspiradas nos flyers comerciais 3D (sem Linktree, sem botoes nao clicaveis, paleta #0B1D33/#163B66/#FFFFFF).",
+      "multimodal_analyzed": false,
+      "analysis_provider": "local_deterministic"
+    }
+  ]
+}

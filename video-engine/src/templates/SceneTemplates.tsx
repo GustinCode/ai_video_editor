@@ -258,13 +258,23 @@ export const MediaShowcaseTemplate: React.FC<SceneTemplateProps> = (props) => {
     );
   }
   return (
-    <ImageWithParallax
-      fileName={beat.mediaFileName}
-      durationInFrames={durationInFrames}
-      captionText={beat.secondary}
-      palette={palette}
-      captionFontSize={preset.typography.body_px - 4}
-    />
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        transform: 'perspective(1200px) rotateY(-2deg)',
+        transformOrigin: 'center',
+        filter: 'drop-shadow(0 26px 32px rgba(11,29,51,0.55))',
+      }}
+    >
+      <ImageWithParallax
+        fileName={beat.mediaFileName}
+        durationInFrames={durationInFrames}
+        captionText={beat.secondary}
+        palette={palette}
+        captionFontSize={preset.typography.body_px - 4}
+      />
+    </div>
   );
 };
 
@@ -546,7 +556,7 @@ export const PayoffCtaTemplate: React.FC<SceneTemplateProps> = ({
   palette,
   brandLogoFileName,
 }) => {
-  const ctaButtonLabel = beat.ctaButton || 'SALVE PARA CONSULTAR DEPOIS';
+  const ctaButtonLabel = beat.ctaButton || 'Link direto na bio';
   const ctaPills =
     beat.pills && beat.pills.length > 0
       ? beat.pills
@@ -576,17 +586,23 @@ export const PayoffCtaTemplate: React.FC<SceneTemplateProps> = ({
       ) : null}
       <div
         style={{
-          padding: '20px 34px',
-          borderRadius: 22,
-          backgroundColor: palette.accent,
-          color: '#0B0F14',
+          width: '82%',
+          padding: '24px 30px',
+          borderRadius: 0,
+          borderLeft: `8px solid ${palette.accent}`,
+          background: `linear-gradient(90deg, ${palette.caption_bg} 0%, ${palette.surface} 100%)`,
+          color: palette.ink,
           fontFamily: "'Syne', 'Space Grotesk', system-ui, sans-serif",
           fontWeight: 900,
-          fontSize: preset.typography.body_px + 4,
+          fontSize: preset.typography.body_px + 8,
           letterSpacing: '-0.02em',
+          textAlign: 'left',
         }}
       >
-        {ctaButtonLabel}
+        <div>{ctaButtonLabel}</div>
+        <div style={{ marginTop: 8, fontSize: preset.typography.body_px, color: palette.accent }}>
+          WhatsApp (19) 99463-7434
+        </div>
       </div>
       <div
         style={{

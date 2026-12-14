@@ -85,7 +85,7 @@
     },
     "theme_ref": {
       "type": "string",
-      "enum": ["technology", "educational", "documentary", "business", "science"]
+      "enum": ["technology", "educational", "documentary", "business", "science", "gr_informatica"]
     },
     "key_points": {
       "type": "array",
@@ -185,7 +185,7 @@
       "properties": {
         "theme_ref": {
           "type": "string",
-          "enum": ["technology", "educational", "documentary", "business", "science"]
+          "enum": ["technology", "educational", "documentary", "business", "science", "gr_informatica"]
         },
         "palette": {"$ref": "#/$defs/Palette"},
         "visual_language": {"type": "string", "minLength": 1},

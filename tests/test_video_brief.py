@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from config.social_presets import get_preset
-from main import load_video_brief
+from main import load_video_brief, main, parse_args
 from skills.impeccable_director import _build_adaptive_beats, _detect_domain
 
 
@@ -75,6 +75,48 @@ class VideoBriefTemplateTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "Campos desconhecidos"):
                 load_video_brief(path)
+
+    def test_parse_args_accepts_output_and_result_json(self) -> None:
+        args = parse_args(["--topic", "Teste DNS", "--ratio", "9:16", "--output", "/tmp/out.mp4", "--result-json", "/tmp/res.json"])
+        self.assertEqual(args.output, Path("/tmp/out.mp4"))
+        self.assertEqual(args.result_json, Path("/tmp/res.json"))
+
+    def test_plan_only_writes_structured_result_json(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            brief_path = Path(temp_dir) / "brief.json"
+            result_path = Path(temp_dir) / "result.json"
+            brief_path.write_text(
+                json.dumps(
+                    {
+                        "topic": "Por que seu computador esta lento?",
+                        "ratio": "9:16",
+                        "duration_sec": 30,
+                        "template": "diagnostic_reasons",
+                        "platform": "instagram_reels",
+                        "audience": "Pessoas que usam computador para trabalho ou estudo",
+                        "objective": "Explicar causas comuns de lentidao",
+                        "tone": "claro, direto e pratico",
+                        "key_points": [
+                            "Muitos programas iniciam com o sistema",
+                            "Armazenamento quase cheio reduz desempenho",
+                            "Poeira e calor afetam a estabilidade",
+                        ],
+                        "proof_points": [],
+                        "cta": "Salve este video e confira o seu computador.",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rc = main(["--brief", str(brief_path), "--plan-only", "--result-json", str(result_path)])
+            self.assertEqual(rc, 0)
+            self.assertTrue(result_path.is_file())
+            payload = json.loads(result_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["mode"], "plan_only")
+            self.assertTrue(payload["passed"])
+            self.assertEqual(payload["aspect_ratio"], "9:16")
+            self.assertEqual(payload["width"], 1080)
+            self.assertEqual(payload["height"], 1920)
+            self.assertGreaterEqual(payload["scene_count"], 5)
 
 
 if __name__ == "__main__":

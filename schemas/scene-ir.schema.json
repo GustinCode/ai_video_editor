@@ -36,7 +36,7 @@
     },
     "theme_ref": {
       "type": "string",
-      "enum": ["technology", "educational", "documentary", "business", "science"]
+      "enum": ["technology", "educational", "documentary", "business", "science", "gr_informatica"]
     },
     "fps": {
       "type": "integer",

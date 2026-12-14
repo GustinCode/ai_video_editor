@@ -29,6 +29,28 @@ class ThemeProfile:
 
 
 THEME_PROFILES: Dict[str, ThemeProfile] = {
+    "gr_informatica": ThemeProfile(
+        theme_id="gr_informatica",
+        display_name="GR Informática 3D",
+        visual_language="navy-cobalt-3d-commercial-editorial",
+        default_editing_pace="fast_social",
+        palette={
+            "name": "GR Informática Studio",
+            "mode": "Read",
+            "background": "#0B1D33",
+            "surface": "#163B66",
+            "surface_alt": "#243447",
+            "ink": "#FFFFFF",
+            "muted": "#F4F6F9",
+            "accent": "#F5CF86",
+            "accent_secondary": "#FFFFFF",
+            "caption_bg": "rgba(11, 29, 51, 0.92)",
+            "caption_active": "#F5CF86",
+        },
+        font_display="'Syne', 'Space Grotesk', 'Inter', system-ui, sans-serif",
+        font_body="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        font_mono="'JetBrains Mono', monospace",
+    ),
     "technology": ThemeProfile(
         theme_id="technology",
         display_name="Dark Cyan Signal",
@@ -142,6 +164,9 @@ THEME_PROFILES: Dict[str, ThemeProfile] = {
 }
 
 _DOMAIN_TO_THEME = {
+    "gr": "gr_informatica",
+    "gr_informatica": "gr_informatica",
+    "assistencia_tecnica": "gr_informatica",
     "tech": "technology",
     "technology": "technology",
     "educational": "educational",
